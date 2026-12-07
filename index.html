@@ -115,7 +115,7 @@ main.locked section{display:none!important}
 </header>
 <main>
 <div id="banner" class="alert"></div>
-<div id="gate" class="card" hidden style="max-width:520px;margin:40px auto"><h1>Acesso restrito</h1><p class="sub" id="gateT">Abra pelo link de acesso que você recebeu.</p><label for="gateK">Link ou código de acesso</label><input id="gateK" autocomplete="off"><div class="row"><button class="pri" id="gateB">Entrar</button></div></div>
+<div id="gate" class="card" hidden style="max-width:520px;margin:40px auto"><h1>Acesso restrito</h1><p class="sub" id="gateT">Digite a senha para entrar.</p><form id="gateF"><label for="gateK">Senha</label><input id="gateK" type="password" autocomplete="current-password" required><div class="row"><button class="pri" id="gateB">Entrar</button></div></form></div>
 
 <section id="v-painel">
   <div class="bar"><div class="mes"><button class="sm" data-mes="-1" aria-label="Mês anterior">‹</button><strong class="mesNome"></strong><button class="sm" data-mes="1" aria-label="Próximo mês">›</button></div><span class="sub" id="upd" style="margin:0"></span></div>
@@ -450,14 +450,14 @@ async function carrega(){
   try{const r=await rpc('gb_load',{});S.papel=r.papel;S.canA=r.papel==='admin';raw={};for(const x of r.docs)raw[x.col+'/'+x.id]=x.data;
     $('#banner').style.display='none';$('#gate').hidden=true;$('main').classList.remove('locked');
     $('#upd').textContent=(S.canA?'Acesso dos sócios':'Acesso da equipe')+' · atualizado às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});aplica()}
-  catch(e){if(e.status===401||e.status===403){try{localStorage.removeItem('gb-k')}catch(_){}S.k=null;semAcesso('Este link de acesso não é válido ou foi desativado. Peça um novo link a um dos sócios.')}
+  catch(e){if(e.status===401||e.status===403){try{localStorage.removeItem('gb-k')}catch(_){}S.k=null;semAcesso('Senha incorreta ou desativada. Confira e tente de novo.')}
     else alertTop('Não foi possível carregar os dados. Verifique a internet; a página tenta de novo em 30 segundos.')}}
 async function put(c,id,d){await rpc('gb_put',{c,i:id,d});raw[c+'/'+id]=d;aplica()}
 async function del(c,id){await rpc('gb_del',{c,i:id});delete raw[c+'/'+id];aplica()}
 function semAcesso(t){$('#gateT').textContent=t;$('#gate').hidden=false;$('main').classList.add('locked')}
-$('#gateB').addEventListener('click',()=>{const v=$('#gateK').value.trim(),m=v.match(/k=([\w-]+)/);const k=m?m[1]:v.replace(/[^\w-]/g,'');if(!k)return;
+$('#gateF').addEventListener('submit',ev=>{ev.preventDefault();const v=$('#gateK').value.trim(),m=v.match(/k=([\w-]+)/);const k=m?m[1]:v.replace(/[^\w-]/g,'');if(!k)return;
   S.k=k;try{localStorage.setItem('gb-k',k)}catch(_){}$('#gateK').value='';carrega()});
-if(S.k)carrega();else semAcesso('Abra este sistema pelo link de acesso que você recebeu.');
+if(S.k)carrega();else semAcesso('Digite a senha para entrar.');
 setInterval(()=>{if(S.k&&!document.hidden)carrega()},30000);
 document.addEventListener('visibilitychange',()=>{if(S.k&&!document.hidden)carrega()});
 }
