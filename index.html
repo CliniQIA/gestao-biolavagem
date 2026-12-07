@@ -95,6 +95,19 @@ td.wk{color:var(--mute)}
 .msg{font-size:14px;color:var(--g)}.msg.err{color:var(--o)}
 .st-ok{color:var(--g);font-weight:700}.st-low{color:var(--o);font-weight:700}
 .chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px}.chk input{width:22px;min-height:22px}
+.seg button.on.P{background:var(--g);border-color:var(--g)}.seg button.on.F{background:var(--o);border-color:var(--o)}.seg button.on.J{background:light-dark(#8a6a00,#e0b84a);border-color:light-dark(#8a6a00,#e0b84a)}
+.ch{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.ch small,.wk small{color:var(--mute);font-size:13px}
+table.pres th:first-child,table.pres td:first-child{position:sticky;left:0;background:var(--bg);z-index:1;border-right:1px solid var(--line)}
+table.pres th.d{text-align:center;padding:4px 2px;font-size:12px;line-height:1.2}
+table.pres td.d{text-align:center;padding:0;min-width:30px;height:36px;cursor:pointer;font-weight:700;border-left:1px solid var(--line)}
+td.d.P{background:var(--ok);color:var(--g)}td.d.F{background:var(--og);color:var(--o)}td.d.J{background:light-dark(#fbf1cf,#2a2410);color:light-dark(#8a6a00,#e0b84a)}
+td.d.fo{background:var(--panel);color:var(--mute);font-weight:400}td.d.fu{cursor:default}
+td.d:not(.fu):hover{outline:2px solid var(--g);outline-offset:-2px}
+th.hj,td.hj{box-shadow:inset 0 0 0 2px var(--ink)}
+tr.grp td{background:var(--panel);font-weight:700;font-size:13px}
+tr.off td{color:var(--mute)}
+.dw{flex-wrap:nowrap;gap:4px}.dw button.sm{padding:4px 7px;min-width:0}
 #banner{display:none}
 main.locked section{display:none!important}
 @media(max-width:760px){.two,.form{grid-template-columns:minmax(0,1fr)}.lj{grid-template-columns:minmax(0,1fr) auto}.lj .rgw{grid-column:1/-1;grid-row:2}}
@@ -110,6 +123,7 @@ main.locked section{display:none!important}
     <a href="#lancar" data-v="lancar">Lançar dia</a>
     <a href="#historico" data-v="historico">Histórico</a>
     <a href="#estoque" data-v="estoque">Estoque</a>
+    <a href="#funcionarios" data-v="funcionarios">Funcionários</a>
     <a href="#metas" data-v="metas">Metas e cadastros</a>
   </nav>
 </header>
@@ -187,6 +201,24 @@ main.locked section{display:none!important}
   <div class="scroll"><table><thead><tr><th>Data</th><th>Produto</th><th>Loja</th><th>Tipo</th><th class="n">Qtd.</th><th>Obs.</th><th></th></tr></thead><tbody id="eMovs"></tbody></table></div>
 </section>
 
+<section id="v-funcionarios">
+  <div class="bar"><div class="mes"><button class="sm" data-mes="-1" aria-label="Mês anterior">‹</button><strong class="mesNome"></strong><button class="sm" data-mes="1" aria-label="Próximo mês">›</button></div></div>
+  <h1>Funcionários</h1>
+  <p class="sub">Chamada do dia, presença do mês e escala de cada loja.</p>
+  <div class="seg" id="fLoja"></div>
+  <h2 id="fHojeT">Chamada de hoje</h2>
+  <div id="fHoje"></div>
+  <h2 id="fGridT">Presença do mês</h2>
+  <p class="sub" style="margin-top:0">Toque num dia para marcar: P presente, F falta, J falta justificada (toque de novo para trocar ou limpar). Dias em cinza são folga pela escala.</p>
+  <div class="scroll"><table id="fGrid" class="pres"></table></div>
+  <h2>Resumo do mês</h2>
+  <div class="scroll"><table id="fRes"></table></div>
+  <h2>Equipe e escala</h2>
+  <p class="sub" style="margin-top:0">Marque os dias da semana em que cada pessoa trabalha. Quem sair da equipe pode ser desligado sem perder o histórico.</p>
+  <div id="fEq"></div>
+  <form class="row" id="fAdd" autocomplete="off"><input id="faNome" placeholder="Nome do funcionário" maxlength="60" required style="flex:2 1 10em"><select id="faLoja" style="flex:1 1 8em" aria-label="Loja"></select><button>Adicionar</button><span class="msg" id="faMsg"></span></form>
+</section>
+
 <section id="v-metas">
   <div class="bar"><div class="mes"><button class="sm" data-mes="-1" aria-label="Mês anterior">‹</button><strong class="mesNome"></strong><button class="sm" data-mes="1" aria-label="Próximo mês">›</button></div></div>
   <h1>Metas do mês</h1>
@@ -234,8 +266,8 @@ const diasDoMes=mk=>{const d=pd(mk+'-01'),out=[];while(ymd(d).slice(0,7)===mk){o
 const mesNome=mk=>MESES[+mk.slice(5)-1]+' '+mk.slice(0,4);
 const lojaN=id=>(LOJAS.find(l=>l.id===id)||{nome:id}).nome;
 
-const S={dias:{},metas:{},serv:[],prod:[],movs:[],mes:mkOf(hoje()),loja:'leblon',k:null,papel:null,canA:false};
-try{S.loja=localStorage.getItem('gb-loja')||'leblon'}catch(e){}
+const S={dias:{},metas:{},serv:[],prod:[],movs:[],func:[],pres:{},mes:mkOf(hoje()),loja:'leblon',floja:'todas',k:null,papel:null,canA:false};
+try{S.loja=localStorage.getItem('gb-loja')||'leblon';S.floja=localStorage.getItem('gb-floja')||'todas'}catch(e){}
 
 /* ---------- cálculos ---------- */
 function metaDe(loja,mk){let m=mk;for(let i=0;i<24;i++){const v=S.metas[m]?.valores?.[loja];if(v!=null)return +v;m=addM(m,-1)}return 0}
@@ -285,6 +317,7 @@ function rPainel(){
   const sv=Object.entries(t.serv).filter(([,q])=>q>0).sort((a,b)=>b[1]-a[1]).slice(0,8);const mx=sv[0]?.[1]||1;
   $('#pServ').innerHTML=sv.length?`<div class="hb">${sv.map(([k,q])=>{const s=S.serv.find(x=>x.id===k);return `<span>${esc(s?.d.nome||'Serviço removido')}</span><div class="t"><span style="width:${q/mx*100}%"></span></div><span class="v">${q}</span>`}).join('')}</div>`:`<div class="empty">${S.serv.length?'Nenhum serviço marcado nos lançamentos deste mês.':'Cadastre os serviços em “Metas e cadastros” e marque a quantidade de cada um ao lançar o dia.'}</div>`;
   const al=[];const sd=saldo();
+  if(isCur){const dd=hoje().slice(8),fh=S.func.filter(f=>marca(mk,f.id,dd)==='F');if(fh.length)al.push(`<div class="alert">Falta hoje: ${fh.map(f=>`<b>${esc(f.d.nome)}</b> (${lojaN(f.d.loja)})`).join(', ')}.</div>`)}
   for(const p of S.prod)for(const l of LOJAS){const k=p.id+'|'+l.id;if(k in sd&&+p.d.min>0&&sd[k]<= +p.d.min)al.push(`<div class="alert">Estoque baixo: <b>${esc(p.d.nome)}</b> em ${l.nome}, saldo ${fmtQ(sd[k])} ${esc(p.d.un||'')} (mínimo ${fmtQ(+p.d.min)})</div>`)}
   if(isCur){const ont=new Date();ont.setDate(ont.getDate()-1);const o=ymd(ont);for(const l of LOJAS)if(l.abre.includes(ont.getDay())&&!diaDoc(o,l.id)&&mkOf(o)===mk)al.push(`<div class="alert">${l.nome} ainda não lançou ${SEM[ont.getDay()].toLowerCase()} ${o.slice(8)}/${o.slice(5,7)}.</div>`)}
   for(const l of LOJAS){const s=t.lojas[l.id];if(s.lanc&&s.proj<s.meta*.8)al.push(`<div class="alert">${l.nome} projeta ${pct(s.proj/s.meta)} da meta: precisa de ${brl(s.restam?(s.meta-s.real)/s.restam:s.meta-s.real)}/dia nos ${s.restam} dias úteis restantes.</div>`)}
@@ -406,16 +439,74 @@ async function addSvc(ev){ev.preventDefault();try{await put('servicos',newId(),{
 async function addProd(ev){ev.preventDefault();try{await put('produtos',newId(),{nome:$('#pNome').value.trim().slice(0,80),un:$('#pUn').value.trim().slice(0,10),min:num($('#pMin').value),custo:num($('#pCusto').value)});['#pNome','#pUn','#pMin','#pCusto'].forEach(s=>$(s).value='')}catch(e){alertTop(errTxt(e))}}
 function alertTop(t){const b=$('#banner');b.textContent=t;b.style.display='block'}
 
+/* ---------- funcionários ---------- */
+const PRES={P:'Presente',F:'Falta',J:'Justificada'};
+function escala(f){return Array.isArray(f.d.dias)?f.d.dias:(LOJAS.find(l=>l.id===f.d.loja)?.abre||[])}
+function marca(mk,fid,dd){return S.pres[mk+'_'+fid]?.dias?.[dd]||''}
+function rFunc(){
+  const mk=S.mes,hj=hoje(),days=diasDoMes(mk),L=S.floja;
+  $('#fLoja').innerHTML=[{id:'todas',nome:'Todas as lojas'},...LOJAS].map(l=>`<button type="button" data-fl="${l.id}" class="${l.id===L?'on':''}">${l.nome}</button>`).join('');
+  const fs=S.func.filter(f=>L==='todas'||f.d.loja===L);
+  /* chamada de hoje */
+  const w=pd(hj).getDay(),dh=hj.slice(8),mh=mkOf(hj),at=fs.filter(f=>f.d.ativo!==false);
+  const esH=at.filter(f=>escala(f).includes(w)),folga=at.filter(f=>!escala(f).includes(w));
+  const feito=esH.filter(f=>marca(mh,f.id,dh)).length;
+  $('#fHojeT').textContent=`Chamada de hoje, ${SEM[w].toLowerCase()} ${dh}/${hj.slice(5,7)}`+(esH.length?` · ${feito} de ${esH.length} marcados`:'');
+  $('#fHoje').innerHTML=(esH.length?esH.map(f=>{const m=marca(mh,f.id,dh);return `<div class="ch"><span><b>${esc(f.d.nome)}</b> <small>${lojaN(f.d.loja)}</small></span><div class="seg">${Object.entries(PRES).map(([k,n])=>`<button type="button" class="sm${m===k?' on '+k:''}" data-cf="${esc(f.id)}" data-cs="${k}" aria-pressed="${m===k}">${n}</button>`).join('')}</div></div>`}).join('')
+    :`<div class="empty">${at.length?'Ninguém escalado hoje nesta seleção.':'Nenhum funcionário cadastrado. Cadastre a equipe no fim desta página.'}</div>`)
+    +(folga.length?`<p class="sub" style="margin:8px 0 0">De folga hoje: ${folga.map(f=>esc(f.d.nome)).join(', ')}.</p>`:'');
+  /* grade do mês */
+  $('#fGridT').textContent='Presença em '+mesNome(mk);
+  const vis=fs.filter(f=>f.d.ativo!==false||S.pres[mk+'_'+f.id]);
+  if(!vis.length){$('#fGrid').innerHTML='<tbody><tr><td class="wk">Nenhum funcionário nesta seleção.</td></tr></tbody>';$('#fRes').innerHTML=''}
+  else{
+    let h=`<thead><tr><th>Funcionário</th>${days.map(d=>{const x=pd(d).getDay();return `<th class="d${d===hj?' hj':''}">${d.slice(8)}<br><small>${SEM[x][0]}</small></th>`}).join('')}</tr></thead><tbody>`,g=null;
+    for(const f of vis){if(L==='todas'&&f.d.loja!==g){g=f.d.loja;h+=`<tr class="grp"><td>${lojaN(g)}</td><td colspan="${days.length}"></td></tr>`}
+      const es=escala(f);
+      h+=`<tr><td>${esc(f.d.nome)}${f.d.ativo===false?' <small class="wk">desligado</small>':''}</td>`+days.map(d=>{const dd=d.slice(8),m=marca(mk,f.id,dd),fol=!es.includes(pd(d).getDay()),fut=d>hj;
+        return `<td class="d ${m}${!m&&fol?' fo':''}${fut?' fu':''}${d===hj?' hj':''}"${fut?'':` data-pf="${esc(f.id)}" data-pd="${d}"`} title="${esc(f.d.nome)}, ${dd}/${d.slice(5,7)}: ${m?PRES[m]:fol?'folga':'sem marcação'}">${m||(fol?'–':'')}</td>`}).join('')+'</tr>'}
+    $('#fGrid').innerHTML=h+'</tbody>';
+    /* resumo */
+    const lim=mk<mh?days.at(-1):mk===mh?hj:null;
+    $('#fRes').innerHTML=`<thead><tr><th>Funcionário</th><th>Loja</th><th class="n">Dias escalados</th><th class="n">Presenças</th><th class="n">Faltas</th><th class="n">Justificadas</th><th class="n">Sem marcação</th><th class="n">Assiduidade</th></tr></thead><tbody>`+
+      vis.map(f=>{const es=escala(f);let e=0,c={P:0,F:0,J:0},pe=0;
+        if(lim)for(const d of days){if(d>lim)break;const m=marca(mk,f.id,d.slice(8));if(m)c[m]++;const esc_=es.includes(pd(d).getDay())&&!diaDoc(d,f.d.loja)?.fechado;if(esc_){e++;if(!m)pe++}}
+        const tt=c.P+c.F+c.J;
+        return `<tr><td>${esc(f.d.nome)}</td><td>${lojaN(f.d.loja)}</td><td class="n">${e}</td><td class="n">${c.P}</td><td class="n${c.F?' st-low':''}">${c.F}</td><td class="n">${c.J}</td><td class="n${pe?' wk':''}">${pe}</td><td class="n">${tt?pct(c.P/tt):'—'}</td></tr>`}).join('')+'</tbody>'}
+  /* equipe e escala */
+  const dis=S.canA?'':' disabled';
+  $('#fEq').innerHTML=fs.length?`<div class="scroll"><table><thead><tr><th>Nome</th><th>Loja</th><th>Dias de trabalho</th><th></th></tr></thead><tbody>`+fs.map(f=>{const es=escala(f),of=f.d.ativo===false;
+    return `<tr class="${of?'off':''}"><td>${esc(f.d.nome)}</td><td><select data-floj="${esc(f.id)}" aria-label="Loja de ${esc(f.d.nome)}" style="min-height:36px;padding:4px 8px"${dis}>${LOJAS.map(l=>`<option value="${l.id}"${l.id===f.d.loja?' selected':''}>${l.nome}</option>`).join('')}</select></td><td><div class="seg dw">${[1,2,3,4,5,6,0].map(x=>`<button type="button" class="sm${es.includes(x)?' on':''}" data-fd="${esc(f.id)}" data-dw="${x}" aria-pressed="${es.includes(x)}"${dis}>${SEM[x]}</button>`).join('')}</div></td><td><button type="button" class="sm${of?'':' del'}" data-fat="${esc(f.id)}"${dis}>${of?'Reativar':'Desligar'}</button></td></tr>`}).join('')+'</tbody></table></div>'
+    :'<div class="empty">Nenhum funcionário cadastrado nesta seleção.</div>';
+  const fl=$('#faLoja');if(!fl.options.length)fl.innerHTML=LOJAS.map(l=>`<option value="${l.id}">${l.nome}</option>`).join('');
+  if(L!=='todas'&&document.activeElement!==fl)fl.value=L;
+  $$('#fAdd input,#fAdd select,#fAdd button').forEach(b=>b.disabled=!S.canA)}
+async function marcaPres(fid,d,v){
+  const mk=mkOf(d),dd=d.slice(8),id=mk+'_'+fid,key='pres/'+id,old=raw[key];
+  const dias={...(old?.dias||{})};if(v)dias[dd]=v;else delete dias[dd];
+  const doc={func:fid,mes:mk,dias,por:nomeLocal(),em:new Date().toISOString()};
+  raw[key]=doc;aplica();
+  try{await rpc('gb_put',{c:'pres',i:id,d:doc})}catch(e){if(old)raw[key]=old;else delete raw[key];aplica();alertTop(errTxt(e))}}
+async function mudaFunc(fid,ch){const f=S.func.find(x=>x.id===fid);if(!f)return;
+  try{await put('func',fid,{...f.d,dias:escala(f),...ch})}catch(e){alertTop(errTxt(e))}}
+async function addFunc(ev){ev.preventDefault();const nome=$('#faNome').value.trim().slice(0,60),loja=$('#faLoja').value;if(!nome)return;
+  try{await put('func',newId(),{nome,loja,dias:[...LOJAS.find(l=>l.id===loja).abre],ativo:true});$('#faNome').value='';msg('#faMsg',nome+' adicionado a '+lojaN(loja)+'.')}catch(e){msg('#faMsg',errTxt(e),1)}}
+
 /* ---------- navegação e eventos ---------- */
-const VIEWS=['painel','lancar','historico','estoque','metas'];
+const VIEWS=['painel','lancar','historico','estoque','funcionarios','metas'];
 function view(){if(lerChave()){carrega()}const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'painel';
   $$('section').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));$$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));render()}
-function render(){$$('.mesNome').forEach(e=>e.textContent=mesNome(S.mes));rPainel();rHist();rEstoque();rMetas();if($('#lData').value)rLancarMes()}
+function render(){$$('.mesNome').forEach(e=>e.textContent=mesNome(S.mes));rPainel();rHist();rEstoque();rFunc();rMetas();if($('#lData').value)rLancarMes()}
 window.addEventListener('hashchange',view);
 document.addEventListener('click',e=>{const t=e.target.closest('button,td');if(!t)return;
   if(t.dataset.mes){S.mes=addM(S.mes,+t.dataset.mes);render()}
   else if(t.dataset.l){S.loja=t.dataset.l;try{localStorage.setItem('gb-loja',S.loja)}catch(_){}rLancarLojas();carregaDia()}
   else if(t.dataset.go){if(t.dataset.gl){S.loja=t.dataset.gl;rLancarLojas()}$('#lData').value=t.dataset.go;carregaDia();if(location.hash!=='#lancar')location.hash='lancar';window.scrollTo(0,0)}
+  else if(t.dataset.fl){S.floja=t.dataset.fl;try{localStorage.setItem('gb-floja',S.floja)}catch(_){}rFunc()}
+  else if(t.dataset.cf){const h=hoje(),cur=marca(mkOf(h),t.dataset.cf,h.slice(8));marcaPres(t.dataset.cf,h,cur===t.dataset.cs?'':t.dataset.cs)}
+  else if(t.dataset.pf){const d=t.dataset.pd,o=['','P','F','J'],cur=marca(mkOf(d),t.dataset.pf,d.slice(8));marcaPres(t.dataset.pf,d,o[(o.indexOf(cur)+1)%4])}
+  else if(t.dataset.fd){const f=S.func.find(x=>x.id===t.dataset.fd);if(f){const x=+t.dataset.dw,es=escala(f);mudaFunc(f.id,{dias:es.includes(x)?es.filter(y=>y!==x):[...es,x].sort()})}}
+  else if(t.dataset.fat){const f=S.func.find(x=>x.id===t.dataset.fat);if(f)mudaFunc(f.id,{ativo:f.d.ativo===false})}
   else if(t.dataset.delmov){if(t.dataset.arm){del('movs',t.dataset.delmov).catch(x=>alertTop(errTxt(x)))}else{t.dataset.arm=1;t.textContent='Confirmar'}}
   else if(t.dataset.delsvc){if(t.dataset.arm){del('servicos',t.dataset.delsvc).catch(x=>alertTop(errTxt(x)))}else{t.dataset.arm=1;t.textContent='Confirmar'}}
   else if(t.dataset.delprod){if(t.dataset.arm){del('produtos',t.dataset.delprod).catch(x=>alertTop(errTxt(x)))}else{t.dataset.arm=1;t.textContent='Confirmar'}}
@@ -425,7 +516,8 @@ $('#lData').addEventListener('change',carregaDia);$('#fDia').addEventListener('i
 $('#lSoma').addEventListener('click',()=>{let s=0;$$('[data-svc]').forEach(i=>{const sv=S.serv.find(x=>x.id===i.dataset.svc);s+=num(i.value)*(+sv?.d.preco||0)});$('#v-loja').value=s.toFixed(2);
   let q=0;$$('[data-svc]').forEach(i=>q+=num(i.value));if(!num($('#lVeic').value))$('#lVeic').value=q;somaTot()});
 $('#fMov').addEventListener('submit',salvaMov);$('#fMeta').addEventListener('submit',salvaMeta);$('#fSvc').addEventListener('submit',addSvc);$('#fProd').addEventListener('submit',addProd);
-$('#hCopy').addEventListener('click',copiaHist);
+$('#hCopy').addEventListener('click',copiaHist);$('#fAdd').addEventListener('submit',addFunc);
+document.addEventListener('change',e=>{const fid=e.target.dataset?.floj;if(fid)mudaFunc(fid,{loja:e.target.value})});
 $('#mLoja').innerHTML=LOJAS.map(l=>`<option value="${l.id}">${l.nome}</option>`).join('');
 $('#lData').value=hoje();$('#mData').value=hoje();
 function lerChave(){const hm=location.hash.match(/^#k=([\w-]+)/);if(!hm)return false;S.k=hm[1];try{localStorage.setItem('gb-k',S.k)}catch(_){}history.replaceState(null,'',location.pathname+location.search+'#painel');return true}
@@ -440,10 +532,12 @@ async function rpc(fn,body){const r=await fetch(API+fn,{method:'POST',headers:{a
 function nomeLocal(){const n=$('#lPor').value.trim().slice(0,40);try{localStorage.setItem('gb-nome',n)}catch(_){}return n}
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 let raw={},svcSig='';
-function aplica(){S.dias={};S.metas={};const sv=[],pr=[],mv=[];
+function aplica(){S.dias={};S.metas={};S.pres={};const sv=[],pr=[],mv=[],fu=[];
   for(const[key,d]of Object.entries(raw)){const c=key.slice(0,key.indexOf('/')),id=key.slice(key.indexOf('/')+1);
-    if(c==='dias')S.dias[id]=d;else if(c==='metas')S.metas[id]=d;else if(c==='servicos')sv.push({id,d});else if(c==='produtos')pr.push({id,d});else if(c==='movs'&&d&&d.data)mv.push({id,d})}
+    if(c==='dias')S.dias[id]=d;else if(c==='metas')S.metas[id]=d;else if(c==='servicos')sv.push({id,d});else if(c==='produtos')pr.push({id,d});else if(c==='movs'&&d&&d.data)mv.push({id,d});
+    else if(c==='func'&&d&&d.nome)fu.push({id,d});else if(c==='pres'&&d)S.pres[id]=d}
   const by=(a,b)=>String(a.d.nome).localeCompare(String(b.d.nome));S.serv=sv.sort(by);S.prod=pr.sort(by);S.movs=mv;
+  const ol=id=>{const i=LOJAS.findIndex(l=>l.id===id);return i<0?9:i};S.func=fu.sort((a,b)=>ol(a.d.loja)-ol(b.d.loja)||(a.d.ativo===false)-(b.d.ativo===false)||by(a,b));
   const sg=S.serv.map(s=>s.id+s.d.nome+s.d.preco).join();if(sg!==svcSig){svcSig=sg;rLancarCampos()}else rLancarMes();
   render()}
 async function carrega(){
