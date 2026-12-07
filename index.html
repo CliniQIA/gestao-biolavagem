@@ -455,12 +455,10 @@ function rFunc(){
   const fs=S.func.filter(f=>L==='todas'||f.d.loja===L);
   /* chamada de hoje */
   const w=pd(hj).getDay(),dh=hj.slice(8),mh=mkOf(hj),at=fs.filter(f=>f.d.ativo!==false);
-  const esH=at.filter(f=>turno(f,hj)!==false),folga=at.filter(f=>turno(f,hj)===false);
-  const feito=esH.filter(f=>marca(mh,f.id,dh)).length;
-  $('#fHojeT').textContent=`Chamada de hoje, ${SEM[w].toLowerCase()} ${dh}/${hj.slice(5,7)}`+(esH.length?` · ${feito} de ${esH.length} marcados`:'');
-  $('#fHoje').innerHTML=(esH.length?esH.map(f=>{const m=marca(mh,f.id,dh),t=turno(f,hj);return `<div class="ch"><span><b>${esc(f.d.nome)}</b> <small>${lojaN(f.d.loja)}${t?' · '+hrL(t):''}</small></span><div class="seg">${Object.entries(PRES).map(([k,n])=>`<button type="button" class="sm${m===k?' on '+k:''}" data-cf="${esc(f.id)}" data-cs="${k}" aria-pressed="${m===k}">${n}</button>`).join('')}</div></div>`}).join('')
-    :`<div class="empty">${at.length?'Ninguém escalado hoje nesta seleção.':'Nenhum funcionário cadastrado. Cadastre a equipe no fim desta página.'}</div>`)
-    +(folga.length?`<p class="sub" style="margin:8px 0 0">De folga hoje: ${folga.map(f=>esc(f.d.nome)).join(', ')}.</p>`:'');
+  const feito=at.filter(f=>marca(mh,f.id,dh)).length;
+  $('#fHojeT').textContent=`Chamada de hoje, ${SEM[w].toLowerCase()} ${dh}/${hj.slice(5,7)}`+(at.length?` · ${feito} de ${at.length} marcados`:'');
+  $('#fHoje').innerHTML=(at.length?at.map(f=>{const m=marca(mh,f.id,dh),t=turno(f,hj);return `<div class="ch"><span><b>${esc(f.d.nome)}</b> <small>${lojaN(f.d.loja)}${t===false?' · folga pela escala':t?' · '+hrL(t):''}</small></span><div class="seg">${Object.entries(PRES).map(([k,n])=>`<button type="button" class="sm${m===k?' on '+k:''}" data-cf="${esc(f.id)}" data-cs="${k}" aria-pressed="${m===k}">${n}</button>`).join('')}</div></div>`}).join('')
+    :'<div class="empty">Nenhum funcionário cadastrado nesta seleção. Cadastre a equipe no fim desta página.</div>');
   /* grade do mês */
   $('#fGridT').textContent=(mE?'Escala de ':'Presença em ')+mesNome(mk);
   $('#fGridD').textContent=mE?'Horário de cada pessoa em cada dia; – é folga. Para marcar presença, volte para “Presença”.':'Toque num dia para marcar: P presente, F falta, J falta justificada, FG folga (toque de novo para trocar ou limpar). Dias em cinza com – são folga pela escala; use FG para uma folga fora da escala.';
