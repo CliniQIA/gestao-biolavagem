@@ -107,7 +107,7 @@ td.d:not(.fu):hover{outline:2px solid var(--g);outline-offset:-2px}
 th.hj,td.hj{box-shadow:inset 0 0 0 2px var(--ink)}
 tr.grp td{background:var(--panel);font-weight:700;font-size:13px}
 tr.off td{color:var(--mute)}
-.dw{flex-wrap:nowrap;gap:4px}.dw button.sm{padding:4px 7px;min-width:0}
+.dw{flex-wrap:nowrap;gap:4px}table.escm td.d{font-size:11px;font-weight:600;min-width:44px;padding:0 3px;white-space:nowrap}.dw button.sm{padding:4px 7px;min-width:0}
 #banner{display:none}
 main.locked section{display:none!important}
 @media(max-width:760px){.two,.form{grid-template-columns:minmax(0,1fr)}.lj{grid-template-columns:minmax(0,1fr) auto}.lj .rgw{grid-column:1/-1;grid-row:2}}
@@ -208,8 +208,8 @@ main.locked section{display:none!important}
   <div class="seg" id="fLoja"></div>
   <h2 id="fHojeT">Chamada de hoje</h2>
   <div id="fHoje"></div>
-  <h2 id="fGridT">Presença do mês</h2>
-  <p class="sub" style="margin-top:0">Toque num dia para marcar: P presente, F falta, J falta justificada, FG folga (toque de novo para trocar ou limpar). Dias em cinza com – são folga fixa pela escala; use FG para uma folga fora da escala.</p>
+  <div class="bar" style="align-items:end"><h2 id="fGridT" style="margin-bottom:0">Presença do mês</h2><div class="seg" id="fModo"></div></div>
+  <p class="sub" id="fGridD" style="margin-top:6px">Toque num dia para marcar: P presente, F falta, J falta justificada, FG folga (toque de novo para trocar ou limpar). Dias em cinza com – são folga fixa pela escala; use FG para uma folga fora da escala.</p>
   <div class="scroll"><table id="fGrid" class="pres"></table></div>
   <h2>Resumo do mês</h2>
   <div class="scroll"><table id="fRes"></table></div>
@@ -443,44 +443,58 @@ function alertTop(t){const b=$('#banner');b.textContent=t;b.style.display='block
 const PRES={P:'Presente',F:'Falta',J:'Justificada',O:'Folga'},SIG={P:'P',F:'F',J:'J',O:'FG'};
 function escala(f){return Array.isArray(f.d.dias)?f.d.dias:(LOJAS.find(l=>l.id===f.d.loja)?.abre||[])}
 function marca(mk,fid,dd){return S.pres[mk+'_'+fid]?.dias?.[dd]||''}
+/* turno do dia: false = folga; texto (pode ser vazio) = trabalha */
+function turno(f,d){const m=f.d.esc?.[mkOf(d)];if(m){const v=m[d.slice(8)];return v&&v!=='F'?v:false}
+  return escala(f).includes(pd(d).getDay())?(f.d.horario||''):false}
+const hrL=s=>s?s.split('-').map(x=>x.replace(':','h').replace(/^(\d+)$/,'$1h')).join('–'):'';
+const hrC=s=>s?s.split('-').map(x=>x.replace(':30','½')).join('–'):'';
 function rFunc(){
-  const mk=S.mes,hj=hoje(),days=diasDoMes(mk),L=S.floja;
+  const mk=S.mes,hj=hoje(),days=diasDoMes(mk),L=S.floja,mE=S.fmodo==='esc';
   $('#fLoja').innerHTML=[{id:'todas',nome:'Todas as lojas'},...LOJAS].map(l=>`<button type="button" data-fl="${l.id}" class="${l.id===L?'on':''}">${l.nome}</button>`).join('');
+  $('#fModo').innerHTML=[['pres','Presença'],['esc','Escala e horários']].map(([k,n])=>`<button type="button" class="sm${(S.fmodo||'pres')===k?' on':''}" data-fm="${k}">${n}</button>`).join('');
   const fs=S.func.filter(f=>L==='todas'||f.d.loja===L);
   /* chamada de hoje */
   const w=pd(hj).getDay(),dh=hj.slice(8),mh=mkOf(hj),at=fs.filter(f=>f.d.ativo!==false);
-  const esH=at.filter(f=>escala(f).includes(w)),folga=at.filter(f=>!escala(f).includes(w));
+  const esH=at.filter(f=>turno(f,hj)!==false),folga=at.filter(f=>turno(f,hj)===false);
   const feito=esH.filter(f=>marca(mh,f.id,dh)).length;
   $('#fHojeT').textContent=`Chamada de hoje, ${SEM[w].toLowerCase()} ${dh}/${hj.slice(5,7)}`+(esH.length?` · ${feito} de ${esH.length} marcados`:'');
-  $('#fHoje').innerHTML=(esH.length?esH.map(f=>{const m=marca(mh,f.id,dh);return `<div class="ch"><span><b>${esc(f.d.nome)}</b> <small>${lojaN(f.d.loja)}</small></span><div class="seg">${Object.entries(PRES).map(([k,n])=>`<button type="button" class="sm${m===k?' on '+k:''}" data-cf="${esc(f.id)}" data-cs="${k}" aria-pressed="${m===k}">${n}</button>`).join('')}</div></div>`}).join('')
+  $('#fHoje').innerHTML=(esH.length?esH.map(f=>{const m=marca(mh,f.id,dh),t=turno(f,hj);return `<div class="ch"><span><b>${esc(f.d.nome)}</b> <small>${lojaN(f.d.loja)}${t?' · '+hrL(t):''}</small></span><div class="seg">${Object.entries(PRES).map(([k,n])=>`<button type="button" class="sm${m===k?' on '+k:''}" data-cf="${esc(f.id)}" data-cs="${k}" aria-pressed="${m===k}">${n}</button>`).join('')}</div></div>`}).join('')
     :`<div class="empty">${at.length?'Ninguém escalado hoje nesta seleção.':'Nenhum funcionário cadastrado. Cadastre a equipe no fim desta página.'}</div>`)
     +(folga.length?`<p class="sub" style="margin:8px 0 0">De folga hoje: ${folga.map(f=>esc(f.d.nome)).join(', ')}.</p>`:'');
   /* grade do mês */
-  $('#fGridT').textContent='Presença em '+mesNome(mk);
+  $('#fGridT').textContent=(mE?'Escala de ':'Presença em ')+mesNome(mk);
+  $('#fGridD').textContent=mE?'Horário de cada pessoa em cada dia; – é folga. Para marcar presença, volte para “Presença”.':'Toque num dia para marcar: P presente, F falta, J falta justificada, FG folga (toque de novo para trocar ou limpar). Dias em cinza com – são folga pela escala; use FG para uma folga fora da escala.';
   const vis=fs.filter(f=>f.d.ativo!==false||S.pres[mk+'_'+f.id]);
+  $('#fGrid').classList.toggle('escm',mE);
   if(!vis.length){$('#fGrid').innerHTML='<tbody><tr><td class="wk">Nenhum funcionário nesta seleção.</td></tr></tbody>';$('#fRes').innerHTML=''}
   else{
     let h=`<thead><tr><th>Funcionário</th>${days.map(d=>{const x=pd(d).getDay();return `<th class="d${d===hj?' hj':''}">${d.slice(8)}<br><small>${SEM[x][0]}</small></th>`}).join('')}</tr></thead><tbody>`,g=null;
     for(const f of vis){if(L==='todas'&&f.d.loja!==g){g=f.d.loja;h+=`<tr class="grp"><td>${lojaN(g)}</td><td colspan="${days.length}"></td></tr>`}
-      const es=escala(f);
-      h+=`<tr><td>${esc(f.d.nome)}${f.d.ativo===false?' <small class="wk">desligado</small>':''}</td>`+days.map(d=>{const dd=d.slice(8),m=marca(mk,f.id,dd),fol=!es.includes(pd(d).getDay()),fut=d>hj;
-        return `<td class="d ${m}${!m&&fol?' fo':''}${fut?' fu':''}${d===hj?' hj':''}"${fut?'':` data-pf="${esc(f.id)}" data-pd="${d}"`} title="${esc(f.d.nome)}, ${dd}/${d.slice(5,7)}: ${m?PRES[m]:fol?'folga':'sem marcação'}">${m?SIG[m]:(fol?'–':'')}</td>`}).join('')+'</tr>'}
+      h+=`<tr><td>${esc(f.d.nome)}${f.d.ativo===false?' <small class="wk">desligado</small>':''}</td>`+days.map(d=>{const dd=d.slice(8),m=marca(mk,f.id,dd),t=turno(f,d),fol=t===false,fut=d>hj;
+        if(mE)return `<td class="d${fol?' fo':''}${d===hj?' hj':''} fu" title="${esc(f.d.nome)}, ${dd}/${d.slice(5,7)}: ${fol?'folga':hrL(t)||'trabalha'}">${fol?'–':hrC(t)||'•'}</td>`;
+        return `<td class="d ${m}${!m&&fol?' fo':''}${fut?' fu':''}${d===hj?' hj':''}"${fut?'':` data-pf="${esc(f.id)}" data-pd="${d}"`} title="${esc(f.d.nome)}, ${dd}/${d.slice(5,7)}${t?' ('+hrL(t)+')':''}: ${m?PRES[m]:fol?'folga':'sem marcação'}">${m?SIG[m]:(fol?'–':'')}</td>`}).join('')+'</tr>'}
     $('#fGrid').innerHTML=h+'</tbody>';
     /* resumo */
     const lim=mk<mh?days.at(-1):mk===mh?hj:null;
     $('#fRes').innerHTML=`<thead><tr><th>Funcionário</th><th>Loja</th><th class="n">Dias escalados</th><th class="n">Presenças</th><th class="n">Faltas</th><th class="n">Justificadas</th><th class="n">Folgas</th><th class="n">Sem marcação</th><th class="n">Assiduidade</th></tr></thead><tbody>`+
-      vis.map(f=>{const es=escala(f);let e=0,c={P:0,F:0,J:0,O:0},pe=0;
-        if(lim)for(const d of days){if(d>lim)break;const m=marca(mk,f.id,d.slice(8));if(m)c[m]++;const esc_=es.includes(pd(d).getDay())&&!diaDoc(d,f.d.loja)?.fechado&&m!=='O';if(esc_){e++;if(!m)pe++}}
+      vis.map(f=>{let e=0,c={P:0,F:0,J:0,O:0},pe=0;
+        if(lim)for(const d of days){if(d>lim)break;const m=marca(mk,f.id,d.slice(8));if(m)c[m]++;const es_=turno(f,d)!==false&&!diaDoc(d,f.d.loja)?.fechado&&m!=='O';if(es_){e++;if(!m)pe++}}
         const tt=c.P+c.F+c.J;
         return `<tr><td>${esc(f.d.nome)}</td><td>${lojaN(f.d.loja)}</td><td class="n">${e}</td><td class="n">${c.P}</td><td class="n${c.F?' st-low':''}">${c.F}</td><td class="n">${c.J}</td><td class="n">${c.O}</td><td class="n${pe?' wk':''}">${pe}</td><td class="n">${tt?pct(c.P/tt):'—'}</td></tr>`}).join('')+'</tbody>'}
   /* equipe e escala */
   const dis=S.canA?'':' disabled';
-  $('#fEq').innerHTML=fs.length?`<div class="scroll"><table><thead><tr><th>Nome</th><th>Loja</th><th>Dias de trabalho</th><th></th></tr></thead><tbody>`+fs.map(f=>{const es=escala(f),of=f.d.ativo===false;
-    return `<tr class="${of?'off':''}"><td>${esc(f.d.nome)}</td><td><select data-floj="${esc(f.id)}" aria-label="Loja de ${esc(f.d.nome)}" style="min-height:36px;padding:4px 8px"${dis}>${LOJAS.map(l=>`<option value="${l.id}"${l.id===f.d.loja?' selected':''}>${l.nome}</option>`).join('')}</select></td><td><div class="seg dw">${[1,2,3,4,5,6,0].map(x=>`<button type="button" class="sm${es.includes(x)?' on':''}" data-fd="${esc(f.id)}" data-dw="${x}" aria-pressed="${es.includes(x)}"${dis}>${SEM[x]}</button>`).join('')}</div></td><td><button type="button" class="sm${of?'':' del'}" data-fat="${esc(f.id)}"${dis}>${of?'Reativar':'Desligar'}</button></td></tr>`}).join('')+'</tbody></table></div>'
+  $('#fEq').innerHTML=fs.length?`<div class="scroll"><table><thead><tr><th>Nome</th><th>Loja</th><th>Horário padrão</th><th>Dias de trabalho</th><th></th></tr></thead><tbody>`+fs.map(f=>{const es=escala(f),of=f.d.ativo===false,em=f.d.esc?.[mk];
+    let dw;
+    if(em){const fo=days.filter(d=>turno(f,d)===false).map(d=>d.slice(8));dw=`<span>Escala dia a dia em ${MESES[+mk.slice(5)-1]}: ${days.length-fo.length} dias de trabalho · folgas ${fo.join(', ')||'nenhuma'}</span>`}
+    else dw=`<div class="seg dw">${[1,2,3,4,5,6,0].map(x=>`<button type="button" class="sm${es.includes(x)?' on':''}" data-fd="${esc(f.id)}" data-dw="${x}" aria-pressed="${es.includes(x)}"${dis}>${SEM[x]}</button>`).join('')}</div>`;
+    return `<tr class="${of?'off':''}"><td>${esc(f.d.nome)}</td><td><select data-floj="${esc(f.id)}" aria-label="Loja de ${esc(f.d.nome)}" style="min-height:36px;padding:4px 8px"${dis}>${LOJAS.map(l=>`<option value="${l.id}"${l.id===f.d.loja?' selected':''}>${l.nome}</option>`).join('')}</select></td><td><input data-fhor="${esc(f.id)}" value="${esc(hrL(f.d.horario||''))}" placeholder="ex.: 8h–17h" aria-label="Horário de ${esc(f.d.nome)}" style="min-height:36px;padding:4px 8px;width:8.5em"${dis}></td><td style="white-space:normal">${dw}</td><td><button type="button" class="sm${of?'':' del'}" data-fat="${esc(f.id)}"${dis}>${of?'Reativar':'Desligar'}</button></td></tr>`}).join('')+'</tbody></table></div>'
     :'<div class="empty">Nenhum funcionário cadastrado nesta seleção.</div>';
   const fl=$('#faLoja');if(!fl.options.length)fl.innerHTML=LOJAS.map(l=>`<option value="${l.id}">${l.nome}</option>`).join('');
   if(L!=='todas'&&document.activeElement!==fl)fl.value=L;
   $$('#fAdd input,#fAdd select,#fAdd button').forEach(b=>b.disabled=!S.canA)}
+/* "8h30 às 17h30", "8–17", "08:30-17:30" -> "8:30-17:30" */
+function lerHor(v){const p=String(v).toLowerCase().match(/\d{1,2}(?:[h:]\d{2})?/g);if(!p||p.length<2)return '';
+  const n=x=>{const[a,b]=x.split(/[h:]/);return String(+a)+(b&&+b?':'+b:'')};return n(p[0])+'-'+n(p[1])}
 async function marcaPres(fid,d,v){
   const mk=mkOf(d),dd=d.slice(8),id=mk+'_'+fid,key='pres/'+id,old=raw[key];
   const dias={...(old?.dias||{})};if(v)dias[dd]=v;else delete dias[dd];
@@ -502,6 +516,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,td');if(!
   if(t.dataset.mes){S.mes=addM(S.mes,+t.dataset.mes);render()}
   else if(t.dataset.l){S.loja=t.dataset.l;try{localStorage.setItem('gb-loja',S.loja)}catch(_){}rLancarLojas();carregaDia()}
   else if(t.dataset.go){if(t.dataset.gl){S.loja=t.dataset.gl;rLancarLojas()}$('#lData').value=t.dataset.go;carregaDia();if(location.hash!=='#lancar')location.hash='lancar';window.scrollTo(0,0)}
+  else if(t.dataset.fm){S.fmodo=t.dataset.fm;rFunc()}
   else if(t.dataset.fl){S.floja=t.dataset.fl;try{localStorage.setItem('gb-floja',S.floja)}catch(_){}rFunc()}
   else if(t.dataset.cf){const h=hoje(),cur=marca(mkOf(h),t.dataset.cf,h.slice(8));marcaPres(t.dataset.cf,h,cur===t.dataset.cs?'':t.dataset.cs)}
   else if(t.dataset.pf){const d=t.dataset.pd,o=['','P','F','J','O'],cur=marca(mkOf(d),t.dataset.pf,d.slice(8));marcaPres(t.dataset.pf,d,o[(o.indexOf(cur)+1)%5])}
@@ -517,7 +532,7 @@ $('#lSoma').addEventListener('click',()=>{let s=0;$$('[data-svc]').forEach(i=>{c
   let q=0;$$('[data-svc]').forEach(i=>q+=num(i.value));if(!num($('#lVeic').value))$('#lVeic').value=q;somaTot()});
 $('#fMov').addEventListener('submit',salvaMov);$('#fMeta').addEventListener('submit',salvaMeta);$('#fSvc').addEventListener('submit',addSvc);$('#fProd').addEventListener('submit',addProd);
 $('#hCopy').addEventListener('click',copiaHist);$('#fAdd').addEventListener('submit',addFunc);
-document.addEventListener('change',e=>{const fid=e.target.dataset?.floj;if(fid)mudaFunc(fid,{loja:e.target.value})});
+document.addEventListener('change',e=>{const ds=e.target.dataset||{};if(ds.floj)mudaFunc(ds.floj,{loja:e.target.value});else if(ds.fhor){const h=lerHor(e.target.value);if(!h&&e.target.value.trim())return alertTop('Horário não entendido. Use o formato 8h–17h.');mudaFunc(ds.fhor,{horario:h})}});
 $('#mLoja').innerHTML=LOJAS.map(l=>`<option value="${l.id}">${l.nome}</option>`).join('');
 $('#lData').value=hoje();$('#mData').value=hoje();
 function lerChave(){const hm=location.hash.match(/^#k=([\w-]+)/);if(!hm)return false;S.k=hm[1];try{localStorage.setItem('gb-k',S.k)}catch(_){}history.replaceState(null,'',location.pathname+location.search+'#painel');return true}
