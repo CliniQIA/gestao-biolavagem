@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Gestão Geral Biolavagem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: painel de gestão para sócio e gerentes, denso e calmo
+   IDEA a ficha de pátio de um lava-rápido: placa de meta, régua de progresso por loja
+   PICTURE curva acumulada do faturamento da rede contra a linha de ritmo da meta
+   COLOUR branco, tinta verde-garrafa, faixa verde biolavagem #00785a, laranja #ff6b1a para o que falta
+   TYPE Archivo largo nos números e títulos + Archivo texto
+   LAYOUT faixa verde com abas; título-conclusão + números; gráfico largo; réguas por loja; no celular tudo empilha */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1412);--ink:light-dark(#0f1a16,#e6eeea);--mute:light-dark(#566660,#94a59e);--line:light-dark(#dde5e1,#25312d);--panel:light-dark(#f2f6f4,#151e1b);--g:light-dark(#00785a,#34c493);--band:light-dark(#00785a,#0a2a20);--o:light-dark(#e8580c,#ff8a4c);--og:light-dark(#fff1e8,#2a1a10);--ok:light-dark(#e6f4ee,#11281f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.top{background:var(--band);color:#fff;padding:14px max(4vw,16px) 0}
+.brand{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;justify-content:space-between}
+.brand b{font-size:20px;font-stretch:118%;font-weight:800;letter-spacing:-.01em}
+.brand span{opacity:.85;font-size:14px}
+nav{display:flex;gap:2px;overflow-x:auto;margin-top:10px}
+nav a{flex:none;color:#fff;text-decoration:none;padding:10px 14px;border-radius:8px 8px 0 0;font-weight:600;font-size:15px;opacity:.85}
+nav a:hover{opacity:1;background:rgba(255,255,255,.1)}
+nav a.on{background:var(--bg);color:var(--ink);opacity:1}
+main{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 60px}
+section{display:none}section.on{display:block}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.05;letter-spacing:-.02em;font-stretch:112%;font-weight:800;margin:4px 0 6px;text-wrap:balance}
+h2{font-size:20px;font-stretch:110%;margin:28px 0 10px;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:0 0 16px;max-width:70ch}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.mes{display:flex;align-items:center;gap:6px}
+.mes strong{min-width:9em;text-align:center;font-stretch:110%}
+button,.btn{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:600}
+button:hover{border-color:var(--g)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid color-mix(in srgb,var(--g) 55%,transparent);outline-offset:1px}
+button.pri{background:var(--g);border-color:var(--g);color:light-dark(#fff,#04140e)}
+button.sm{min-height:36px;padding:4px 10px;font-size:14px}
+button.del{color:var(--o)}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:70px;resize:vertical}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:1px;background:var(--bg);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:16px 0}
+.kpi{background:var(--bg);padding:12px 14px;outline:1px solid var(--line)}
+.kpi small{display:block;color:var(--mute);font-size:13px}
+.kpi b{display:block;font-size:clamp(20px,2.4vw,27px);font-stretch:112%;letter-spacing:-.01em;white-space:nowrap}
+.kpi i{font-style:normal;font-size:13px;color:var(--mute)}
+.up{color:var(--g)!important}.dn{color:var(--o)!important}
+.fig{position:relative;height:300px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Archivo,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin:6px 0 0}
+.leg i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;background:var(--g)}
+.leg i.m{background:none;border-top:2px dashed var(--o)}.leg i.p{background:var(--mute);opacity:.5}
+.lojas{display:grid;gap:10px}
+.lj{display:grid;grid-template-columns:minmax(9em,1.1fr) minmax(0,3fr) auto;gap:6px 18px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:10px}
+.lj h3{margin:0;font-size:17px;font-stretch:110%}.lj h3 small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.rg{position:relative;height:22px;background:var(--panel);border-radius:5px;overflow:hidden;border:1px solid var(--line)}
+.rg .f{position:absolute;inset:0 auto 0 0;background:var(--g)}
+.rg .pj{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--g) 25%,transparent)}
+.rg .mk{position:absolute;top:-1px;bottom:-1px;width:2px;background:var(--ink)}
+.rgl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;font-size:13px;color:var(--mute);margin-top:4px}
+.pc{font-size:26px;font-weight:800;font-stretch:115%;text-align:right;white-space:nowrap}
+.pc small{display:block;font-size:13px;font-weight:500;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.hb{display:grid;grid-template-columns:minmax(7em,auto) minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:14px}
+.hb .t{height:14px;background:var(--panel);border-radius:3px}.hb .t span{display:block;height:100%;background:var(--g);border-radius:3px}
+.hb .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.empty{padding:16px;border:1px dashed var(--line);border-radius:10px;color:var(--mute);font-size:15px}
+.alert{padding:10px 14px;border-radius:8px;background:var(--og);margin:6px 0;font-size:15px}
+.note{padding:10px 14px;border-radius:8px;background:var(--ok);margin:10px 0;font-size:15px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:13px;color:var(--mute);font-weight:600;background:var(--panel)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.tot td{font-weight:700;background:var(--panel)}
+td.cl{cursor:pointer}td.cl:hover{background:var(--panel);color:var(--g)}
+td.wk{color:var(--mute)}
+.form{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.svc{display:grid;grid-template-columns:minmax(0,1fr) auto 7em;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.svc input{min-height:38px;text-align:right}
+.big{font-size:32px;font-weight:800;font-stretch:115%}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.msg{font-size:14px;color:var(--g)}.msg.err{color:var(--o)}
+.st-ok{color:var(--g);font-weight:700}.st-low{color:var(--o);font-weight:700}
+.chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px}.chk input{width:22px;min-height:22px}
+#banner{display:none}
+main.locked section{display:none!important}
+@media(max-width:760px){.two,.form{grid-template-columns:minmax(0,1fr)}.lj{grid-template-columns:minmax(0,1fr) auto}.lj .rgw{grid-column:1/-1;grid-row:2}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 6px}.fig{height:240px}}
+@media(prefers-reduced-motion:no-preference){.rg .f{transition:width .5s ease}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><b>Geral Biolavagem</b><span>Gestão das lojas · Leblon, Botafogo, Glória e Centro</span></div>
+  <nav id="nav">
+    <a href="#painel" data-v="painel">Painel</a>
+    <a href="#lancar" data-v="lancar">Lançar dia</a>
+    <a href="#historico" data-v="historico">Histórico</a>
+    <a href="#estoque" data-v="estoque">Estoque</a>
+    <a href="#metas" data-v="metas">Metas e cadastros</a>
+  </nav>
+</header>
+<main>
+<div id="banner" class="alert"></div>
+<div id="gate" class="card" hidden style="max-width:520px;margin:40px auto"><h1>Acesso restrito</h1><p class="sub" id="gateT">Abra pelo link de acesso que você recebeu.</p><label for="gateK">Link ou código de acesso</label><input id="gateK" autocomplete="off"><div class="row"><button class="pri" id="gateB">Entrar</button></div></div>
+
+<section id="v-painel">
+  <div class="bar"><div class="mes"><button class="sm" data-mes="-1" aria-label="Mês anterior">‹</button><strong class="mesNome"></strong><button class="sm" data-mes="1" aria-label="Próximo mês">›</button></div><span class="sub" id="upd" style="margin:0"></span></div>
+  <h1 id="pTit">Carregando o mês…</h1>
+  <p class="sub" id="pSub"></p>
+  <div class="kpis" id="pKpi"></div>
+  <div class="fig"><svg id="chart" role="img" aria-label="Faturamento acumulado da rede no mês contra o ritmo da meta"></svg></div>
+  <div class="leg"><span><i></i>Acumulado da rede</span><span><i class="m"></i>Ritmo da meta</span><span><i class="p"></i>Mês anterior</span></div>
+  <h2>Lojas: realizado e projeção contra a meta</h2>
+  <div class="lojas" id="pLojas"></div>
+  <div class="two">
+    <div><h2>Receita por linha</h2><div id="pLinhas"></div></div>
+    <div><h2>Serviços mais feitos</h2><div id="pServ"></div></div>
+  </div>
+  <h2>Atenção</h2><div id="pAlert"></div>
+</section>
+
+<section id="v-lancar">
+  <h1>Lançar o fechamento do dia</h1>
+  <p class="sub">Um lançamento por loja e por dia. Se o dia já foi lançado, ele abre para edição.</p>
+  <div class="form">
+    <form class="card" id="fDia" autocomplete="off">
+      <label>Loja</label><div class="seg" id="lLoja"></div>
+      <div class="grid" style="margin-top:12px">
+        <div><label for="lData">Data</label><input type="date" id="lData" required></div>
+        <div><label for="lVeic">Veículos atendidos</label><input type="number" id="lVeic" min="0" step="1" inputmode="numeric"></div>
+        <div><label for="lPor">Quem está lançando</label><input id="lPor" maxlength="40" placeholder="Seu nome"></div>
+      </div>
+      <label class="chk" style="margin-top:12px"><input type="checkbox" id="lFech"> Loja fechada neste dia (feriado, sem expediente)</label>
+      <h2 style="margin-top:18px">Faturamento por linha (R$)</h2>
+      <div class="grid" id="lLinhas"></div>
+      <h2>Serviços feitos</h2>
+      <div id="lServ"></div>
+      <div class="row"><button type="button" class="sm" id="lSoma">Usar soma dos serviços na linha Loja</button><span class="msg" id="lSomaV"></span></div>
+      <div style="margin-top:14px"><label for="lObs">Observações</label><textarea id="lObs" placeholder="Ex.: R$180 dinheiro + R$512,60 cartão; lavagem stand Jeep"></textarea></div>
+      <div class="row"><span class="big" id="lTot">R$ 0</span><button class="pri" id="lSave">Salvar dia</button><button type="button" class="del" id="lDel">Apagar</button><span class="msg" id="lMsg"></span></div>
+    </form>
+    <div><h2 style="margin-top:0" id="lMesT">Dias lançados</h2><div class="scroll"><table><thead><tr><th>Dia</th><th class="n">Total</th><th class="n">Veíc.</th><th>Obs.</th></tr></thead><tbody id="lMes"></tbody></table></div></div>
+  </div>
+</section>
+
+<section id="v-historico">
+  <div class="bar"><div class="mes"><button class="sm" data-mes="-1" aria-label="Mês anterior">‹</button><strong class="mesNome"></strong><button class="sm" data-mes="1" aria-label="Próximo mês">›</button></div><button class="sm" id="hCopy">Copiar tabela (cola no Excel)</button></div>
+  <h1 id="hTit">Faturamento diário</h1>
+  <p class="sub">Valores em R$. Toque num valor para abrir o lançamento daquele dia.</p>
+  <div class="scroll"><table id="hTab"></table></div>
+</section>
+
+<section id="v-estoque">
+  <h1 id="eTit">Estoque de materiais</h1>
+  <p class="sub">O saldo é calculado a partir das movimentações: entradas somam, saídas subtraem, e uma contagem física redefine o saldo naquela data.</p>
+  <div class="scroll"><table id="eTab"></table></div>
+  <div class="form" style="margin-top:20px">
+    <form class="card" id="fMov" autocomplete="off">
+      <h2 style="margin-top:0">Registrar movimentação</h2>
+      <div class="grid">
+        <div><label for="mProd">Produto</label><select id="mProd"></select></div>
+        <div><label for="mLoja">Loja</label><select id="mLoja"></select></div>
+        <div><label for="mTipo">Tipo</label><select id="mTipo"><option value="entrada">Entrada (compra/recebido)</option><option value="saida">Saída (consumo)</option><option value="contagem">Contagem física</option></select></div>
+        <div><label for="mQtd">Quantidade</label><input type="number" id="mQtd" min="0" step="any" required></div>
+        <div><label for="mData">Data</label><input type="date" id="mData" required></div>
+      </div>
+      <div style="margin-top:12px"><label for="mObs">Observação</label><input id="mObs" placeholder="Ex.: pedido MG Filial 2.15"></div>
+      <div class="row"><button class="pri">Registrar</button><span class="msg" id="mMsg"></span></div>
+    </form>
+    <div><h2 style="margin-top:0">Consumo de material no mês</h2><div id="eCons"></div></div>
+  </div>
+  <h2>Últimas movimentações</h2>
+  <div class="scroll"><table><thead><tr><th>Data</th><th>Produto</th><th>Loja</th><th>Tipo</th><th class="n">Qtd.</th><th>Obs.</th><th></th></tr></thead><tbody id="eMovs"></tbody></table></div>
+</section>
+
+<section id="v-metas">
+  <div class="bar"><div class="mes"><button class="sm" data-mes="-1" aria-label="Mês anterior">‹</button><strong class="mesNome"></strong><button class="sm" data-mes="1" aria-label="Próximo mês">›</button></div></div>
+  <h1>Metas do mês</h1>
+  <p class="sub">Dias úteis entram na projeção. O padrão conta os dias em que cada loja abre; ajuste para feriados.</p>
+  <form class="card" id="fMeta"><div class="grid" id="metaGrid"></div><div class="row"><button class="pri" id="metaSave">Salvar metas</button><span class="msg" id="metaMsg"></span></div></form>
+  <div class="two">
+    <div><h2>Serviços e preços</h2><div id="svcList"></div>
+      <form class="row" id="fSvc"><input id="sNome" placeholder="Novo serviço" style="flex:2 1 10em" required><input id="sPreco" type="number" step="0.01" min="0" placeholder="Preço R$" style="flex:1 1 6em"><button>Adicionar</button></form></div>
+    <div><h2>Produtos de estoque</h2><div id="prodList"></div>
+      <form class="row" id="fProd"><input id="pNome" placeholder="Novo produto" style="flex:2 1 10em" required><input id="pUn" placeholder="Unidade (L, un, kg)" style="flex:1 1 6em"><input id="pMin" type="number" step="any" min="0" placeholder="Mínimo" style="flex:1 1 5em"><input id="pCusto" type="number" step="0.01" min="0" placeholder="Custo R$" style="flex:1 1 5em"><button>Adicionar</button></form></div>
+  </div>
+  <p class="sub" id="admNote" style="margin-top:18px"></p>
+</section>
+</main>
+
+<script>
+{
+const LOJAS=[
+ {id:'leblon',nome:'Leblon',local:'Shopping Leblon',abre:[0,1,2,3,4,5,6]},
+ {id:'botafogo',nome:'Botafogo',local:'Botafogo Praia Shopping',abre:[1,2,3,4,5,6]},
+ {id:'gloria',nome:'Glória',local:'Edifício Manchete',abre:[1,2,3,4,5]},
+ {id:'ventura',nome:'Centro',local:'Edifício Ventura',abre:[1,2,3,4,5]}];
+const LINHAS=[
+ {id:'loja',nome:'Loja (balcão)',dica:'Lavagens e serviços de clientes avulsos'},
+ {id:'corp',nome:'Corporativo',dica:'Contratos, ex.: Equinor'},
+ {id:'neo',nome:'Neo',dica:'Serviços Neo'},
+ {id:'funilaria',nome:'Funilaria e pintura',dica:'Lanternagem, pintura'},
+ {id:'evento',nome:'Eventos (extra)',dica:'Fora da projeção, ex.: JAECOO'}];
+const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const SEM=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=(n,c)=>(+n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL',minimumFractionDigits:c?2:0,maximumFractionDigits:c?2:0});
+const kfmt=n=>n>=1000?'R$ '+(n/1000).toLocaleString('pt-BR',{maximumFractionDigits:n>=10000?0:1})+' mil':brl(n);
+const n2=n=>(+n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct=n=>isFinite(n)?Math.round(n*100)+'%':'—';
+const num=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)?x:0};
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c||1)};
+const hoje=()=>ymd(new Date());
+const mkOf=s=>s.slice(0,7);
+const addM=(mk,k)=>{const d=pd(mk+'-01');d.setMonth(d.getMonth()+k);return ymd(d).slice(0,7)};
+const diasDoMes=mk=>{const d=pd(mk+'-01'),out=[];while(ymd(d).slice(0,7)===mk){out.push(ymd(d));d.setDate(d.getDate()+1)}return out};
+const mesNome=mk=>MESES[+mk.slice(5)-1]+' '+mk.slice(0,4);
+const lojaN=id=>(LOJAS.find(l=>l.id===id)||{nome:id}).nome;
+
+const S={dias:{},metas:{},serv:[],prod:[],movs:[],mes:mkOf(hoje()),loja:'leblon',k:null,papel:null,canA:false};
+try{S.loja=localStorage.getItem('gb-loja')||'leblon'}catch(e){}
+
+/* ---------- cálculos ---------- */
+function metaDe(loja,mk){let m=mk;for(let i=0;i<24;i++){const v=S.metas[m]?.valores?.[loja];if(v!=null)return +v;m=addM(m,-1)}return 0}
+function duDe(loja,mk){const o=S.metas[mk]?.dias?.[loja];if(o)return +o;const ab=LOJAS.find(l=>l.id===loja).abre;return diasDoMes(mk).filter(d=>ab.includes(pd(d).getDay())).length}
+function diaDoc(d,loja){return S.dias[d+'_'+loja]}
+function stats(loja,mk,ate){
+  const r={real:0,extra:0,base:0,dias:0,veic:0,serv:{},lin:{},lanc:0};
+  for(const d of diasDoMes(mk)){if(ate&&d>ate)break;const x=diaDoc(d,loja);if(!x)continue;r.lanc++;
+    const v=x.v||{};let base=0;for(const L of LINHAS){const a=+v[L.id]||0;r.lin[L.id]=(r.lin[L.id]||0)+a;if(L.id==='evento')r.extra+=a;else base+=a}
+    r.base+=base;r.real+=base+(+v.evento||0);if(base>0)r.dias++;r.veic+=+x.veiculos||0;
+    for(const[k,q]of Object.entries(x.serv||{}))r.serv[k]=(r.serv[k]||0)+(+q||0)}
+  r.meta=metaDe(loja,mk);r.du=duDe(loja,mk);
+  r.proj=r.dias?r.base/r.dias*Math.max(r.du,r.dias)+r.extra:r.extra;
+  r.falta=Math.max(0,r.meta-r.real);r.restam=Math.max(0,r.du-r.dias);
+  return r}
+function rede(mk,ate){const t={real:0,meta:0,proj:0,veic:0,base:0,extra:0,serv:{},lin:{},lojas:{}};
+  for(const l of LOJAS){const s=stats(l.id,mk,ate);t.lojas[l.id]=s;for(const k of['real','meta','proj','veic','base','extra'])t[k]+=s[k];
+    for(const[k,v]of Object.entries(s.serv))t.serv[k]=(t.serv[k]||0)+v;for(const[k,v]of Object.entries(s.lin))t.lin[k]=(t.lin[k]||0)+v}
+  return t}
+function saldo(){const m={};const mv=[...S.movs].sort((a,b)=>(a.d.data+(a.d.em||'')).localeCompare(b.d.data+(b.d.em||'')));
+  for(const{d}of mv){const k=d.prod+'|'+d.loja;const q=+d.qtd||0;m[k]=d.tipo==='contagem'?q:(m[k]||0)+(d.tipo==='entrada'?q:-q)}return m}
+
+/* ---------- painel ---------- */
+function rPainel(){
+  const mk=S.mes,isCur=mk===mkOf(hoje()),ate=isCur?hoje():null;
+  const t=rede(mk);const dd=+hoje().slice(8);
+  const prev=rede(addM(mk,-1),isCur?addM(mk,-1)+'-'+pad(Math.min(dd,diasDoMes(addM(mk,-1)).length)):null);
+  const anyData=LOJAS.some(l=>t.lojas[l.id].lanc);
+  $('#pTit').textContent=anyData?`Rede em ${pct(t.real/t.meta)} da meta de ${MESES[+mk.slice(5)-1]}`:`Nenhum dia lançado em ${mesNome(mk)}`;
+  $('#pSub').textContent=anyData?(t.proj>=t.meta?`No ritmo atual a rede fecha em ${brl(t.proj)}, acima da meta de ${brl(t.meta)}.`:`No ritmo atual a rede fecha em ${brl(t.proj)}: faltariam ${brl(t.meta-t.proj)} para a meta de ${brl(t.meta)}.`)+(t.extra?` Eventos extras somam ${brl(t.extra)} e não entram no ritmo.`:''):'Use “Lançar dia” para registrar o fechamento de cada loja.';
+  const dv=prev.real?(t.real/prev.real-1):NaN;
+  const tk=t.veic?t.real/t.veic:0;
+  $('#pKpi').innerHTML=[
+   ['Realizado',brl(t.real),isFinite(dv)?`<i class="${dv>=0?'up':'dn'}">${dv>=0?'+':''}${pct(dv)} vs ${isCur?'mesmo dia do ':''}mês anterior</i>`:'<i>sem mês anterior</i>'],
+   ['Meta da rede',brl(t.meta),`<i>${pct(t.real/t.meta)} atingido</i>`],
+   ['Projeção',brl(t.proj),`<i class="${t.proj>=t.meta?'up':'dn'}">${t.proj>=t.meta?'bate a meta':'falta '+brl(t.meta-t.proj)}</i>`],
+   ['Falta para a meta',brl(Math.max(0,t.meta-t.real)),'<i>no mês</i>'],
+   ['Veículos atendidos',t.veic?t.veic.toLocaleString('pt-BR'):'—',t.veic?`<i>ticket médio ${brl(tk)}</i>`:'<i>lance no fechamento do dia</i>']
+  ].map(([a,b,c])=>`<div class="kpi"><small>${a}</small><b>${b}</b>${c}</div>`).join('');
+  $('#pLojas').innerHTML=LOJAS.map(l=>{const s=t.lojas[l.id],m=s.meta||1,w=x=>Math.min(100,x/m*100);
+    return `<div class="lj"><h3>${l.nome}<small>${l.local}</small></h3>
+     <div class="rgw"><div class="rg" title="Realizado e projeção"><div class="pj" style="width:${w(s.proj)}%"></div><div class="f" style="width:${w(s.real)}%"></div></div>
+     <div class="rgl"><span>${brl(s.real)} de ${brl(s.meta)}</span><span>projeção <b class="${s.proj>=s.meta?'up':'dn'}">${brl(s.proj)}</b></span><span>${s.dias} de ${s.du} dias · média ${brl(s.dias?s.base/s.dias:0)}/dia</span>${s.veic?`<span>${s.veic} veíc.</span>`:''}</div></div>
+     <div class="pc">${pct(s.real/s.meta)}<small>${s.falta?'falta '+brl(s.falta):'meta batida'}</small></div></div>`}).join('');
+  const linT=Object.values(t.lin).reduce((a,b)=>a+b,0)||1;
+  $('#pLinhas').innerHTML=anyData?`<div class="hb">${LINHAS.filter(L=>t.lin[L.id]).map(L=>`<span>${L.nome}</span><div class="t"><span style="width:${t.lin[L.id]/linT*100}%"></span></div><span class="v">${brl(t.lin[L.id])} · ${pct(t.lin[L.id]/linT)}</span>`).join('')}</div>`:'<div class="empty">Sem lançamentos no mês.</div>';
+  const sv=Object.entries(t.serv).filter(([,q])=>q>0).sort((a,b)=>b[1]-a[1]).slice(0,8);const mx=sv[0]?.[1]||1;
+  $('#pServ').innerHTML=sv.length?`<div class="hb">${sv.map(([k,q])=>{const s=S.serv.find(x=>x.id===k);return `<span>${esc(s?.d.nome||'Serviço removido')}</span><div class="t"><span style="width:${q/mx*100}%"></span></div><span class="v">${q}</span>`}).join('')}</div>`:`<div class="empty">${S.serv.length?'Nenhum serviço marcado nos lançamentos deste mês.':'Cadastre os serviços em “Metas e cadastros” e marque a quantidade de cada um ao lançar o dia.'}</div>`;
+  const al=[];const sd=saldo();
+  for(const p of S.prod)for(const l of LOJAS){const k=p.id+'|'+l.id;if(k in sd&&+p.d.min>0&&sd[k]<= +p.d.min)al.push(`<div class="alert">Estoque baixo: <b>${esc(p.d.nome)}</b> em ${l.nome}, saldo ${fmtQ(sd[k])} ${esc(p.d.un||'')} (mínimo ${fmtQ(+p.d.min)})</div>`)}
+  if(isCur){const ont=new Date();ont.setDate(ont.getDate()-1);const o=ymd(ont);for(const l of LOJAS)if(l.abre.includes(ont.getDay())&&!diaDoc(o,l.id)&&mkOf(o)===mk)al.push(`<div class="alert">${l.nome} ainda não lançou ${SEM[ont.getDay()].toLowerCase()} ${o.slice(8)}/${o.slice(5,7)}.</div>`)}
+  for(const l of LOJAS){const s=t.lojas[l.id];if(s.lanc&&s.proj<s.meta*.8)al.push(`<div class="alert">${l.nome} projeta ${pct(s.proj/s.meta)} da meta: precisa de ${brl(s.restam?(s.meta-s.real)/s.restam:s.meta-s.real)}/dia nos ${s.restam} dias úteis restantes.</div>`)}
+  $('#pAlert').innerHTML=al.join('')||'<div class="note">Nada pendente: lançamentos em dia e estoques acima do mínimo.</div>';
+  drawChart();
+}
+const fmtQ=q=>(+q).toLocaleString('pt-BR',{maximumFractionDigits:2});
+const svgEl=$('#chart');
+function drawChart(){
+  const s=svgEl,W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const mk=S.mes,days=diasDoMes(mk),n=days.length,isCur=mk===mkOf(hoje());
+  const cum=[],pv=[];let a=0;
+  for(const d of days){if(isCur&&d>hoje())break;for(const l of LOJAS){const x=diaDoc(d,l.id);if(x)a+=+x.total||0}cum.push(a)}
+  const pm=addM(mk,-1),pdays=diasDoMes(pm);a=0;for(const d of pdays){for(const l of LOJAS){const x=diaDoc(d,l.id);if(x)a+=+x.total||0}pv.push(a)}
+  const meta=LOJAS.reduce((t,l)=>t+metaDe(l.id,mk),0);
+  const top=Math.max(meta,cum.at(-1)||0,pv.at(-1)||0,1)*1.06;
+  const L=W<520?44:62,R=W<520?14:70,T=16,B=28,iw=W-L-R,ih=H-T-B;
+  const X=i=>L+(n<2?0:i/(n-1)*iw),Y=v=>T+ih-v/top*ih;
+  const step=[5e3,1e4,2e4,25e3,5e4,1e5].find(st=>top/st<=5)||2e5;
+  let g='';for(let v=0;v<=top;v+=step)g+=`<line x1="${L}" x2="${L+iw}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v?(v/1000)+(W<520?'k':' mil'):'0'}</text>`;
+  const xs=W<520?[1,10,20,n]:[1,5,10,15,20,25,n];for(const dd of xs)g+=`<text x="${X(dd-1)}" y="${H-8}" text-anchor="middle">${dd}</text>`;
+  const pth=arr=>arr.map((v,i)=>(i?'L':'M')+X(Math.min(i,n-1)).toFixed(1)+','+Y(v).toFixed(1)).join('');
+  if(pv.length)g+=`<path d="${pth(pv.slice(0,n))}" fill="none" stroke="var(--mute)" stroke-opacity=".45" stroke-width="2"/>`;
+  g+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(n-1)}" y2="${Y(meta)}" stroke="var(--o)" stroke-width="2" stroke-dasharray="6 5"/>`;
+  if(W>=520)g+=`<text x="${X(n-1)+6}" y="${Y(meta)+4}" style="fill:var(--o)">meta</text>`;
+  if(cum.length){const area=pth(cum)+`L${X(cum.length-1)},${Y(0)}L${X(0)},${Y(0)}Z`;
+    g+=`<path d="${area}" fill="var(--g)" fill-opacity=".16"/><path d="${pth(cum)}" fill="none" stroke="var(--g)" stroke-width="3"/>`;
+    const lx=X(cum.length-1),ly=Y(cum.at(-1));g+=`<circle cx="${lx}" cy="${ly}" r="5" fill="var(--g)"/><text x="${Math.min(lx+8,W-4)}" y="${ly-10}" text-anchor="${lx>W-90?'end':'start'}" style="fill:var(--ink);font-weight:700">${kfmt(cum.at(-1))}</text>`}
+  s.innerHTML=g}
+const chartRO=new ResizeObserver(()=>drawChart());chartRO.observe(svgEl);
+
+/* ---------- lançar ---------- */
+let lEdit=null;
+function rLancarLojas(){$('#lLoja').innerHTML=LOJAS.map(l=>`<button type="button" data-l="${l.id}" class="${l.id===S.loja?'on':''}">${l.nome}</button>`).join('')}
+function rLancarCampos(){
+  $('#lLinhas').innerHTML=LINHAS.map(L=>`<div><label for="v-${L.id}">${L.nome}</label><input id="v-${L.id}" data-lin="${L.id}" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0,00" title="${L.dica}"></div>`).join('');
+  $('#lServ').innerHTML=S.serv.length?S.serv.map(s=>`<div class="svc"><span>${esc(s.d.nome)}</span><span class="v" style="color:var(--mute)">${s.d.preco?brl(s.d.preco,1):''}</span><input type="number" min="0" step="1" inputmode="numeric" data-svc="${esc(s.id)}" aria-label="Quantidade de ${esc(s.d.nome)}" placeholder="0"></div>`).join(''):'<div class="empty">Nenhum serviço cadastrado. Cadastre em “Metas e cadastros” para registrar o mix de serviços e veículos.</div>';
+  carregaDia()}
+function carregaDia(){
+  const d=$('#lData').value;if(!d)return;const x=diaDoc(d,S.loja);lEdit=x?d+'_'+S.loja:null;
+  for(const L of LINHAS)$('#v-'+L.id).value=x?.v?.[L.id]||'';
+  $('#lVeic').value=x?.veiculos||'';$('#lObs').value=x?.obs||'';$('#lFech').checked=!!x?.fechado;
+  $$('[data-svc]').forEach(i=>i.value=x?.serv?.[i.dataset.svc]||'');
+  $('#lDel').style.display=x?'':'none';$('#lMsg').textContent=x?'Dia já lançado: editando.':'';$('#lMsg').className='msg';
+  somaTot();rLancarMes()}
+function somaTot(){let t=0;$$('[data-lin]').forEach(i=>t+=num(i.value));$('#lTot').textContent=brl(t,1);
+  let s=0,q=0;$$('[data-svc]').forEach(i=>{const sv=S.serv.find(x=>x.id===i.dataset.svc);q+=num(i.value);s+=num(i.value)*(+sv?.d.preco||0)});
+  $('#lSomaV').textContent=q?`${q} serviços · ${brl(s,1)} pela tabela`:'';$('#lSoma').style.display=q?'':'none';return t}
+function rLancarMes(){
+  const d=$('#lData').value||hoje(),mk=mkOf(d),s=stats(S.loja,mk);
+  $('#lMesT').textContent=`${lojaN(S.loja)} em ${mesNome(mk)}: ${brl(s.real)} (${pct(s.real/s.meta)})`;
+  const rows=diasDoMes(mk).map(x=>[x,diaDoc(x,S.loja)]).filter(([,v])=>v);
+  $('#lMes').innerHTML=rows.length?rows.map(([x,v])=>`<tr><td class="cl" data-go="${x}">${x.slice(8)}/${x.slice(5,7)} ${SEM[pd(x).getDay()]}</td><td class="n">${v.fechado?'fechado':brl(v.total,1)}</td><td class="n">${v.veiculos||''}</td><td style="white-space:normal">${esc(v.obs||'')}${v.por?` <span class="wk">· ${esc(v.por)}</span>`:''}</td></tr>`).join(''):'<tr><td colspan="4" class="wk">Nenhum dia lançado neste mês.</td></tr>'}
+async function salvaDia(ev){
+  ev.preventDefault();const d=$('#lData').value;if(!d)return;
+  if(!S.k)return msg('#lMsg','Sem acesso aos dados.',1);
+  const v={};$$('[data-lin]').forEach(i=>{const n=num(i.value);if(n)v[i.dataset.lin]=Math.round(n*100)/100});
+  const serv={};$$('[data-svc]').forEach(i=>{const n=num(i.value);if(n)serv[i.dataset.svc]=n});
+  const total=Math.round(Object.values(v).reduce((a,b)=>a+b,0)*100)/100;
+  const fechado=$('#lFech').checked;
+  if(!total&&!fechado)return msg('#lMsg','Informe algum valor ou marque “loja fechada”.',1);
+  const doc={data:d,loja:S.loja,v,total,veiculos:Math.round(num($('#lVeic').value)),serv,obs:$('#lObs').value.trim().slice(0,500),fechado,em:new Date().toISOString()};
+  doc.por=nomeLocal();
+  $('#lSave').disabled=true;
+  try{await put('dias',d+'_'+S.loja,doc);carregaDia();msg('#lMsg',`Salvo: ${lojaN(S.loja)} ${d.slice(8)}/${d.slice(5,7)}, ${brl(total,1)}.`)}
+  catch(e){msg('#lMsg',errTxt(e),1)}finally{$('#lSave').disabled=false}}
+function msg(sel,t,err){const m=$(sel);m.textContent=t;m.className='msg'+(err?' err':'')}
+function errTxt(e){return e?.status===401||e?.status===403?'Sem permissão: esta ação é só para o link dos sócios.':'Não foi possível salvar. Verifique a internet e tente de novo.'}
+let delArm=0;
+async function apagaDia(){const d=$('#lData').value;if(!lEdit)return;
+  if(Date.now()-delArm>4000){delArm=Date.now();return msg('#lMsg','Toque em Apagar de novo para confirmar.',1)}
+  try{await del('dias',lEdit);carregaDia();msg('#lMsg','Lançamento apagado.')}catch(e){msg('#lMsg',errTxt(e),1)}}
+
+/* ---------- histórico ---------- */
+function rHist(){
+  const mk=S.mes,days=diasDoMes(mk);$('#hTit').textContent='Faturamento diário de '+mesNome(mk);
+  let h=`<thead><tr><th>Dia</th>${LOJAS.map(l=>`<th class="n">${l.nome}</th>`).join('')}<th class="n">Rede</th></tr></thead><tbody>`;
+  const tot={};
+  for(const d of days){let r=0;const w=pd(d).getDay();
+    h+=`<tr><td class="${w===0?'wk':''}">${d.slice(8)}/${d.slice(5,7)} ${SEM[w]}</td>`+LOJAS.map(l=>{const x=diaDoc(d,l.id);const v=+x?.total||0;r+=v;tot[l.id]=(tot[l.id]||0)+v;
+      return `<td class="n cl" data-go="${d}" data-gl="${l.id}" title="${esc(x?.obs||'')}">${x?(x.fechado&&!v?'fechado':n2(v)):'<span class="wk">·</span>'}</td>`}).join('')+`<td class="n"><b>${r?n2(r):''}</b></td></tr>`}
+  const st=LOJAS.map(l=>stats(l.id,mk));const tr=st.reduce((a,s)=>a+s.real,0),tm=st.reduce((a,s)=>a+s.meta,0);
+  h+=`<tr class="tot"><td>Total</td>${st.map(s=>`<td class="n">${n2(s.real)}</td>`).join('')}<td class="n">${n2(tr)}</td></tr>`;
+  h+=`<tr class="tot"><td>Meta</td>${st.map(s=>`<td class="n">${brl(s.meta)}</td>`).join('')}<td class="n">${brl(tm)}</td></tr>`;
+  h+=`<tr class="tot"><td>% meta</td>${st.map(s=>`<td class="n">${pct(s.real/s.meta)}</td>`).join('')}<td class="n">${pct(tr/tm)}</td></tr>`;
+  h+=`<tr class="tot"><td>Projeção</td>${st.map(s=>`<td class="n">${brl(s.proj)}</td>`).join('')}<td class="n">${brl(st.reduce((a,s)=>a+s.proj,0))}</td></tr></tbody>`;
+  $('#hTab').innerHTML=h}
+async function copiaHist(){const rows=[...$('#hTab').rows].map(r=>[...r.cells].map(c=>c.textContent.replace(/R\$\s?/g,'').replace(/^·$/,'').trim()).join('\t')).join('\n');
+  try{await navigator.clipboard.writeText(rows);$('#hCopy').textContent='Copiado'}catch(e){$('#hCopy').textContent='Cópia bloqueada'}setTimeout(()=>$('#hCopy').textContent='Copiar tabela (cola no Excel)',2000)}
+
+/* ---------- estoque ---------- */
+function rEstoque(){
+  const sd=saldo();
+  $('#eTab').innerHTML=S.prod.length?`<thead><tr><th>Produto</th><th>Un.</th><th class="n">Mínimo</th>${LOJAS.map(l=>`<th class="n">${l.nome}</th>`).join('')}<th class="n">Total</th></tr></thead><tbody>`+
+   S.prod.map(p=>{let t=0;const mn=+p.d.min||0;return `<tr><td>${esc(p.d.nome)}</td><td>${esc(p.d.un||'')}</td><td class="n">${mn?fmtQ(mn):'—'}</td>`+LOJAS.map(l=>{const k=p.id+'|'+l.id;if(!(k in sd))return '<td class="n wk">—</td>';t+=sd[k];return `<td class="n ${mn&&sd[k]<=mn?'st-low':''}">${fmtQ(sd[k])}</td>`}).join('')+`<td class="n"><b>${fmtQ(t)}</b></td></tr>`}).join('')+'</tbody>'
+   :'<tbody><tr><td class="wk">Nenhum produto cadastrado. Cadastre em “Metas e cadastros”.</td></tr></tbody>';
+  const pv=$('#mProd').value;$('#mProd').innerHTML=S.prod.map(p=>`<option value="${esc(p.id)}">${esc(p.d.nome)}</option>`).join('');if(pv)$('#mProd').value=pv;
+  const mk=mkOf(hoje()),c={};for(const{d}of S.movs)if(d.tipo==='saida'&&mkOf(d.data)===mk){const p=S.prod.find(x=>x.id===d.prod);c[d.loja]=(c[d.loja]||0)+(+d.qtd||0)*(+p?.d.custo||0)}
+  $('#eCons').innerHTML=`<p class="sub" style="margin:0 0 8px">${mesNome(mk)}, saídas × custo cadastrado, e o peso sobre o faturamento.</p><div class="hb">`+LOJAS.map(l=>{const v=c[l.id]||0,f=stats(l.id,mk).real;return `<span>${l.nome}</span><div class="t"><span style="width:${f?Math.min(100,v/f*100*5):0}%"></span></div><span class="v">${brl(v)} · ${f?pct(v/f):'—'}</span>`}).join('')+'</div>';
+  const mv=[...S.movs].sort((a,b)=>(b.d.data+(b.d.em||'')).localeCompare(a.d.data+(a.d.em||''))).slice(0,40);
+  $('#eMovs').innerHTML=mv.length?mv.map(({id,d})=>`<tr><td>${d.data.slice(8)}/${d.data.slice(5,7)}</td><td>${esc(S.prod.find(p=>p.id===d.prod)?.d.nome||'removido')}</td><td>${lojaN(d.loja)}</td><td>${{entrada:'Entrada',saida:'Saída',contagem:'Contagem'}[d.tipo]||''}</td><td class="n">${fmtQ(d.qtd)}</td><td style="white-space:normal">${esc(d.obs||'')}</td><td><button class="sm del" data-delmov="${esc(id)}">Apagar</button></td></tr>`).join(''):'<tr><td colspan="7" class="wk">Nenhuma movimentação ainda.</td></tr>'}
+async function salvaMov(ev){ev.preventDefault();if(!S.k)return;
+  const d={prod:$('#mProd').value,loja:$('#mLoja').value,tipo:$('#mTipo').value,qtd:num($('#mQtd').value),data:$('#mData').value,obs:$('#mObs').value.trim().slice(0,200),em:new Date().toISOString()};
+  if(!d.prod)return msg('#mMsg','Cadastre um produto primeiro.',1);d.por=nomeLocal();
+  try{await put('movs',newId(),d);msg('#mMsg','Registrado.');$('#mQtd').value='';$('#mObs').value=''}catch(e){msg('#mMsg',errTxt(e),1)}}
+
+/* ---------- metas e cadastros ---------- */
+function rMetas(){const mk=S.mes;
+  $('#metaGrid').innerHTML=LOJAS.map(l=>`<div><label for="mt-${l.id}">${l.nome}: meta R$</label><input id="mt-${l.id}" type="number" step="100" min="0" value="${metaDe(l.id,mk)||''}" ${S.canA?'':'disabled'}><label for="du-${l.id}" style="margin-top:6px">Dias úteis</label><input id="du-${l.id}" type="number" min="1" max="31" value="${duDe(l.id,mk)}" ${S.canA?'':'disabled'}></div>`).join('');
+  $('#metaSave').disabled=!S.canA;
+  $('#svcList').innerHTML=S.serv.length?S.serv.map(s=>`<div class="svc"><span>${esc(s.d.nome)}</span><span>${s.d.preco?brl(s.d.preco,1):''}</span><button class="sm del" data-delsvc="${esc(s.id)}" ${S.canA?'':'disabled'}>Remover</button></div>`).join(''):'<div class="empty">Nenhum serviço ainda.</div>';
+  $('#prodList').innerHTML=S.prod.length?S.prod.map(p=>`<div class="svc"><span>${esc(p.d.nome)} <small style="color:var(--mute)">${esc(p.d.un||'')}${p.d.min?' · mín. '+fmtQ(p.d.min):''}</small></span><span>${p.d.custo?brl(p.d.custo,1):''}</span><button class="sm del" data-delprod="${esc(p.id)}" ${S.canA?'':'disabled'}>Remover</button></div>`).join(''):'<div class="empty">Nenhum produto ainda.</div>';
+  $$('#fSvc button,#fProd button').forEach(b=>b.disabled=!S.canA);
+  $('#admNote').textContent=S.canA?'':'Metas, serviços e produtos só podem ser alterados pelo link dos sócios. Pelo link da equipe é possível lançar dias e movimentar o estoque.'}
+async function salvaMeta(ev){ev.preventDefault();if(!S.k)return;const mk=S.mes,valores={},dias={};
+  for(const l of LOJAS){valores[l.id]=num($('#mt-'+l.id).value);dias[l.id]=Math.round(num($('#du-'+l.id).value))||duDe(l.id,mk)}
+  try{await put('metas',mk,{valores,dias});msg('#metaMsg','Metas de '+mesNome(mk)+' salvas.')}catch(e){msg('#metaMsg',errTxt(e),1)}}
+async function addSvc(ev){ev.preventDefault();try{await put('servicos',newId(),{nome:$('#sNome').value.trim().slice(0,80),preco:num($('#sPreco').value)});$('#sNome').value='';$('#sPreco').value=''}catch(e){alertTop(errTxt(e))}}
+async function addProd(ev){ev.preventDefault();try{await put('produtos',newId(),{nome:$('#pNome').value.trim().slice(0,80),un:$('#pUn').value.trim().slice(0,10),min:num($('#pMin').value),custo:num($('#pCusto').value)});['#pNome','#pUn','#pMin','#pCusto'].forEach(s=>$(s).value='')}catch(e){alertTop(errTxt(e))}}
+function alertTop(t){const b=$('#banner');b.textContent=t;b.style.display='block'}
+
+/* ---------- navegação e eventos ---------- */
+const VIEWS=['painel','lancar','historico','estoque','metas'];
+function view(){if(lerChave()){carrega()}const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'painel';
+  $$('section').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));$$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));render()}
+function render(){$$('.mesNome').forEach(e=>e.textContent=mesNome(S.mes));rPainel();rHist();rEstoque();rMetas();if($('#lData').value)rLancarMes()}
+window.addEventListener('hashchange',view);
+document.addEventListener('click',e=>{const t=e.target.closest('button,td');if(!t)return;
+  if(t.dataset.mes){S.mes=addM(S.mes,+t.dataset.mes);render()}
+  else if(t.dataset.l){S.loja=t.dataset.l;try{localStorage.setItem('gb-loja',S.loja)}catch(_){}rLancarLojas();carregaDia()}
+  else if(t.dataset.go){if(t.dataset.gl){S.loja=t.dataset.gl;rLancarLojas()}$('#lData').value=t.dataset.go;carregaDia();if(location.hash!=='#lancar')location.hash='lancar';window.scrollTo(0,0)}
+  else if(t.dataset.delmov){if(t.dataset.arm){del('movs',t.dataset.delmov).catch(x=>alertTop(errTxt(x)))}else{t.dataset.arm=1;t.textContent='Confirmar'}}
+  else if(t.dataset.delsvc){if(t.dataset.arm){del('servicos',t.dataset.delsvc).catch(x=>alertTop(errTxt(x)))}else{t.dataset.arm=1;t.textContent='Confirmar'}}
+  else if(t.dataset.delprod){if(t.dataset.arm){del('produtos',t.dataset.delprod).catch(x=>alertTop(errTxt(x)))}else{t.dataset.arm=1;t.textContent='Confirmar'}}
+});
+$('#fDia').addEventListener('submit',salvaDia);$('#lDel').addEventListener('click',apagaDia);
+$('#lData').addEventListener('change',carregaDia);$('#fDia').addEventListener('input',e=>{if(e.target.dataset.lin||e.target.dataset.svc)somaTot()});
+$('#lSoma').addEventListener('click',()=>{let s=0;$$('[data-svc]').forEach(i=>{const sv=S.serv.find(x=>x.id===i.dataset.svc);s+=num(i.value)*(+sv?.d.preco||0)});$('#v-loja').value=s.toFixed(2);
+  let q=0;$$('[data-svc]').forEach(i=>q+=num(i.value));if(!num($('#lVeic').value))$('#lVeic').value=q;somaTot()});
+$('#fMov').addEventListener('submit',salvaMov);$('#fMeta').addEventListener('submit',salvaMeta);$('#fSvc').addEventListener('submit',addSvc);$('#fProd').addEventListener('submit',addProd);
+$('#hCopy').addEventListener('click',copiaHist);
+$('#mLoja').innerHTML=LOJAS.map(l=>`<option value="${l.id}">${l.nome}</option>`).join('');
+$('#lData').value=hoje();$('#mData').value=hoje();
+function lerChave(){const hm=location.hash.match(/^#k=([\w-]+)/);if(!hm)return false;S.k=hm[1];try{localStorage.setItem('gb-k',S.k)}catch(_){}history.replaceState(null,'',location.pathname+location.search+'#painel');return true}
+if(!lerChave()){try{S.k=localStorage.getItem('gb-k')}catch(_){}}
+try{$('#lPor').value=localStorage.getItem('gb-nome')||''}catch(_){}
+rLancarLojas();rLancarCampos();view();
+
+/* ---------- dados ---------- */
+const API='https://cjmtelestgplxlmcuebn.supabase.co/rest/v1/rpc/',PUB='sb_publishable_xdt_Z_UO8s75cNMyKH0u8g_9OvTVQUZ';
+async function rpc(fn,body){const r=await fetch(API+fn,{method:'POST',headers:{apikey:PUB,'Content-Type':'application/json'},body:JSON.stringify({k:S.k,...body})});
+  if(!r.ok){const e=new Error('http '+r.status);e.status=r.status;throw e}const t=await r.text();return t?JSON.parse(t):null}
+function nomeLocal(){const n=$('#lPor').value.trim().slice(0,40);try{localStorage.setItem('gb-nome',n)}catch(_){}return n}
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+let raw={},svcSig='';
+function aplica(){S.dias={};S.metas={};const sv=[],pr=[],mv=[];
+  for(const[key,d]of Object.entries(raw)){const c=key.slice(0,key.indexOf('/')),id=key.slice(key.indexOf('/')+1);
+    if(c==='dias')S.dias[id]=d;else if(c==='metas')S.metas[id]=d;else if(c==='servicos')sv.push({id,d});else if(c==='produtos')pr.push({id,d});else if(c==='movs'&&d&&d.data)mv.push({id,d})}
+  const by=(a,b)=>String(a.d.nome).localeCompare(String(b.d.nome));S.serv=sv.sort(by);S.prod=pr.sort(by);S.movs=mv;
+  const sg=S.serv.map(s=>s.id+s.d.nome+s.d.preco).join();if(sg!==svcSig){svcSig=sg;rLancarCampos()}else rLancarMes();
+  render()}
+async function carrega(){
+  try{const r=await rpc('gb_load',{});S.papel=r.papel;S.canA=r.papel==='admin';raw={};for(const x of r.docs)raw[x.col+'/'+x.id]=x.data;
+    $('#banner').style.display='none';$('#gate').hidden=true;$('main').classList.remove('locked');
+    $('#upd').textContent=(S.canA?'Acesso dos sócios':'Acesso da equipe')+' · atualizado às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});aplica()}
+  catch(e){if(e.status===401||e.status===403){try{localStorage.removeItem('gb-k')}catch(_){}S.k=null;semAcesso('Este link de acesso não é válido ou foi desativado. Peça um novo link a um dos sócios.')}
+    else alertTop('Não foi possível carregar os dados. Verifique a internet; a página tenta de novo em 30 segundos.')}}
+async function put(c,id,d){await rpc('gb_put',{c,i:id,d});raw[c+'/'+id]=d;aplica()}
+async function del(c,id){await rpc('gb_del',{c,i:id});delete raw[c+'/'+id];aplica()}
+function semAcesso(t){$('#gateT').textContent=t;$('#gate').hidden=false;$('main').classList.add('locked')}
+$('#gateB').addEventListener('click',()=>{const v=$('#gateK').value.trim(),m=v.match(/k=([\w-]+)/);const k=m?m[1]:v.replace(/[^\w-]/g,'');if(!k)return;
+  S.k=k;try{localStorage.setItem('gb-k',k)}catch(_){}$('#gateK').value='';carrega()});
+if(S.k)carrega();else semAcesso('Abra este sistema pelo link de acesso que você recebeu.');
+setInterval(()=>{if(S.k&&!document.hidden)carrega()},30000);
+document.addEventListener('visibilitychange',()=>{if(S.k&&!document.hidden)carrega()});
+}
+</script>
+</body>
+</html>
